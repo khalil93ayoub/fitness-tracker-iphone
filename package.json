@@ -1,0 +1,16 @@
+{
+  "name": "khalil-fitness-iphone", "version": "1.0.0", "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "ios:prepare": "npm run build && node scripts/prepare-ios.mjs",
+    "ios:open": "npx cap open ios",
+    "check": "node --check www/app.js && node --check native/bridge.js && node --check scripts/build.mjs && node --check scripts/prepare-ios.mjs"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.0.0", "@capacitor/ios": "8.0.0",
+    "@capacitor/filesystem": "8.0.0", "@capacitor/share": "8.0.0",
+    "xlsx": "0.18.5", "jspdf": "2.5.1"
+  },
+  "devDependencies": { "@capacitor/cli": "8.0.0", "esbuild": "0.25.12" },
+  "engines": { "node": ">=22" }
+}

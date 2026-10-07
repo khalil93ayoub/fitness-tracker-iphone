@@ -1,0 +1,10 @@
+node_modules/
+dist/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/Pods/
+ios/App/build/
+build/
+*.p12
+*.mobileprovision
+.env*

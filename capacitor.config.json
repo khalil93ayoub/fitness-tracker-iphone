@@ -1,0 +1,6 @@
+{
+  "appId": "com.khalil.fitnesstracker",
+  "appName": "Fit Tracker",
+  "webDir": "dist",
+  "ios": { "contentInset": "never", "backgroundColor": "#0B1220" }
+}

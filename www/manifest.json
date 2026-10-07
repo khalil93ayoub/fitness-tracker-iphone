@@ -1,0 +1,11 @@
+{
+  "name": "Fitness Tracker",
+  "short_name": "Fitness",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B1220",
+  "theme_color": "#0B1220",
+  "description": "Professional fitness tracking for diet, body weight and training.",
+  "icons": []
+}

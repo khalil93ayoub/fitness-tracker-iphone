@@ -1,0 +1,48 @@
+workflows:
+  ios-simulator:
+    name: Fit Tracker - simulator check
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      node: 22
+      xcode: 26.6
+    scripts:
+      - name: Install and prepare native project
+        script: |
+          set -e
+          npm install
+          npm run check
+          npm run ios:prepare
+      - name: Compile for simulator (no signing)
+        script: |
+          set -e
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          ditto -c -k --sequesterRsrc --keepParent build/Build/Products/Debug-iphonesimulator/App.app build/FitTracker-simulator.zip
+    artifacts:
+      - build/FitTracker-simulator.zip
+      - package-lock.json
+  ios-device:
+    name: Fit Tracker - registered iPhone
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      node: 22
+      xcode: 26.6
+      ios_signing:
+        distribution_type: ad_hoc
+        bundle_identifier: com.khalil.fitnesstracker
+    scripts:
+      - name: Install and prepare native project
+        script: |
+          set -e
+          npm install
+          npm run check
+          npm run ios:prepare
+      - name: Apply uploaded signing profile
+        script: xcode-project use-profiles
+      - name: Build signed iPhone app
+        script: xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - package-lock.json
