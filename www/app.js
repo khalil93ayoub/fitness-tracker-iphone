@@ -5,7 +5,7 @@ const defaults = {
   activeDiet: 'training',
   previousArchive: null,
   trainingStartDate: null,
-  trainingScheduleVersion: 3,
+  trainingScheduleVersion: 4,
   dietPlanVersion: 2,
   diets: {
     training: {
@@ -45,8 +45,9 @@ let calendarDate = (() => {
 })();
 let selectedDate = toKey(new Date());
 
-// Calibrated to the completed Back / Seated Pull workout on Saturday 12 Sep 2026.
-const TRAINING_ANCHOR_KEY = '2026-09-07';
+// Calibrated to the completed Back / Lat Pulldown workout on Saturday 19 Dec 2026.
+// Monday is the fixed rest day; Sunday remains a training day.
+const TRAINING_ANCHOR_KEY = '2026-12-18';
 
 const trainingCycle = [
   'Shoulders / Chest',
@@ -101,9 +102,9 @@ function migrateDataState() {
     data.dietPlanVersion = 2;
     changed = true;
   }
-  if (data.trainingScheduleVersion !== 3) {
+  if (data.trainingScheduleVersion !== 4) {
     data.trainingStartDate = TRAINING_ANCHOR_KEY;
-    data.trainingScheduleVersion = 3;
+    data.trainingScheduleVersion = 4;
     changed = true;
   }
   return changed;
@@ -803,7 +804,7 @@ function renderProgress() {
 
 function trainingForDate(date) {
   const target = startOfDay(date);
-  if (target.getDay() === 0) {
+  if (target.getDay() === 1) {
     return { workout: 'Off', off: true };
   }
 
@@ -813,12 +814,12 @@ function trainingForDate(date) {
 
   while (cursor < target) {
     cursor = addDays(cursor, 1);
-    if (cursor.getDay() !== 0) sequenceOffset += 1;
+    if (cursor.getDay() !== 1) sequenceOffset += 1;
   }
 
   while (cursor > target) {
     cursor = addDays(cursor, -1);
-    if (cursor.getDay() !== 0) sequenceOffset -= 1;
+    if (cursor.getDay() !== 1) sequenceOffset -= 1;
   }
 
   const index = positiveModulo(sequenceOffset, trainingCycle.length);
