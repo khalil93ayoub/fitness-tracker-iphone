@@ -28,11 +28,9 @@
     <main>
       <section id="dashboard" class="page">
         <div class="dashboard-title"><span>FITNESS TRACKER</span></div>
-        <div class="visual-tile-grid dashboard-tile-stack">
-          <button class="visual-tile training-tile" data-dashboard-page="training"><span>TRAINING DAY</span><strong id="dashTraining">Today’s session</strong><i>›</i></button>
-          <button class="visual-tile weight-tile" data-dashboard-page="weight"><span>WEIGHT TODAY</span><strong id="dashWeight">—</strong><small>Latest entry</small><i>›</i></button>
-          <button class="visual-tile nutrition-tile" data-dashboard-page="diet"><span>NUTRITION</span><strong id="dashMeals">0/5 meals</strong><small>Complete today</small><i>›</i></button>
-          <button class="visual-tile water-tile" data-dashboard-page="diet"><span>WATER</span><strong id="dashWater">0.0 L</strong><small>Goal: 4.0 L</small><i>›</i></button>
+        <div class="dashboard-focus-grid">
+          <button class="focus-tile training-focus" data-dashboard-page="training"><span>TRAINING TODAY</span><strong id="dashTraining">Today’s session</strong><small>Open your training rotation</small></button>
+          <button class="focus-tile weight-focus" data-dashboard-page="weight"><span>WEIGHT CHECK</span><strong id="dashWeight">—</strong><small id="dashWeightDate">No check logged</small></button>
         </div>
         <div class="power-card"><span>DAILY FUEL</span><div class="power-macros"><div><b id="dashCalories">0/0</b><small>KCAL</small></div><div><b id="dashProtein">0/0g</b><small>PROTEIN</small></div><div><b id="dashCarbs">0/0g</b><small>CARBS</small></div><div><b id="dashFats">0/0g</b><small>FAT</small></div></div></div>
       </section>
@@ -40,12 +38,11 @@
       <section id="diet" class="page active">
         <div class="screen-row">
           <h2>Diet Plan</h2>
-          <strong id="mealCounter" class="green-text">0/5</strong>
         </div>
 
         <div class="segment">
-          <button id="trainingDiet" class="active">🏋️ Training Day</button>
-          <button id="restDiet">🛌 Rest Day</button>
+          <button id="trainingDiet" class="active">Option 1 · Wrap</button>
+          <button id="restDiet">Option 2 · Toast</button>
         </div>
 
         <div class="macro-grid">
@@ -55,76 +52,33 @@
           <div class="macro"><span>Fats</span><strong id="macroFats">0 / 0g</strong></div>
         </div>
 
-        <div class="card">
-          <div class="card-row">
-            <h3>Water Intake</h3>
-            <strong id="waterBig">0.0 L</strong>
-          </div>
-          <div class="progress-track"><div id="waterBar" class="progress-fill"></div></div>
-          <p class="muted">Goal: 4.0 L</p>
-          <div class="counter">
-            <button id="waterMinus">− 0.5 L</button>
-            <button id="waterPlus" class="primary">+ 0.5 L</button>
-          </div>
-        </div>
-
-        <div class="card">
+        <details class="plan-tools">
+          <summary>Plan tools</summary>
+          <div class="card plan-tools-card">
           <h3>Upload New Diet</h3>
           <p class="muted">Upload either a simple macro workbook or the ingredient template. Ingredient uploads calculate each meal automatically from the Nutrition Assumptions sheet. Your current diet is replaced only after a successful import.</p>
           <input id="dietUpload" type="file" accept=".xlsx,.xls" />
           <button id="downloadDietTemplate" class="secondary full">Download Diet Template</button>
           <button id="downloadPreviousPdf" class="secondary full hidden">Download Previous Diet + Weight Trend PDF</button>
           <p id="uploadStatus" class="muted"></p><p class="muted small-note">The template supports ingredient calculations and keeps the existing simple upload format compatible.</p>
-        </div>
+          </div>
+        </details>
 
         <div id="mealList"></div>
 
-        <button id="resetToday" class="danger full">Reset today's meals & water</button>
+        <button id="resetToday" class="danger full">Reset today’s meals</button>
       </section>
 
       <section id="weight" class="page">
-        <h2>Weight Tracker</h2>
-
-        <div class="weight-summary">
-          <div><span>Latest</span><strong id="latestWeight">-- kg</strong></div>
-          <div><span>7-day avg</span><strong id="weeklyAvg">-- kg</strong></div>
-          <div><span>Change</span><strong id="weightChangeTop">-- kg</strong></div>
-        </div>
-
-        <div class="month-control">
-          <button id="prevMonth">‹</button>
-          <strong id="monthLabel"></strong>
-          <button id="nextMonth">›</button>
-        </div>
-
-        <div class="weekdays">
-          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
-        </div>
-
-        <div id="calendarGrid" class="calendar-grid"></div>
-
+        <h2>Weight Check</h2>
         <div class="card">
-          <h3 id="selectedDateLabel">Selected date</h3>
-          <p class="muted">Morning weight in kg</p>
+          <h3>New weight check</h3>
+          <p class="muted">Morning weight in kg · today’s date saves automatically</p>
           <div class="weight-input-row">
-            <input id="weightInput" inputmode="decimal" aria-label="Weight in kilograms" type="number" step="0.1" placeholder="89.9" />
-            <button id="saveWeight">Save</button>
+            <input id="weightInput" inputmode="decimal" aria-label="Weight in kilograms" type="number" step="0.1" placeholder="87.0" />
+            <button id="saveWeight">Add</button>
           </div>
         </div>
-      </section>
-
-      <section id="progress" class="page">
-        <h2>Body Weight Trend</h2>
-
-        <div class="card">
-          <div class="card-row">
-            <h3>Trend</h3>
-            <span id="trendLatest" class="pill">-- kg</span>
-          </div>
-          <div id="chartBars" class="fake-chart"></div>
-          <p id="trendText" class="muted"></p>
-        </div>
-
         <div class="card">
           <h3>Weight History</h3>
           <div id="weightHistory" class="history-list"></div>
@@ -140,7 +94,7 @@
         <div class="card training-hero">
           <div>
             <h3>3-week rotating split</h3>
-            <p class="muted">Monday to Saturday. Sunday off.</p>
+            <p class="muted">Sunday training. Monday rest.</p>
           </div>
           <div class="training-start">
             <span>Cycle start</span>
@@ -163,7 +117,6 @@
     <button class="tab" data-page="dashboard">⚡<span>Dashboard</span></button>
     <button class="tab active" data-page="diet">🍽️<span>Diet</span></button>
     <button class="tab" data-page="weight">⚖️<span>Weight</span></button>
-    <button class="tab" data-page="progress">📈<span>Progress</span></button>
     <button class="tab" data-page="training">🏋️<span>Training</span></button>
   </nav>
 
