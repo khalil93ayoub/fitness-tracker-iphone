@@ -711,12 +711,12 @@ function renderProgress() {
   const history = $('#weightHistory');
   if (!history) return;
   const weights = getWeightValues();
-  history.innerHTML = weights.slice(-14).reverse().map(item => \`
+  history.innerHTML = weights.slice(-14).reverse().map(item => `
     <div class="history-row">
-      <span>\${esc(item.date)}</span>
-      <strong>\${item.value.toFixed(1)} kg</strong>
+      <span>${esc(item.date)}</span>
+      <strong>${item.value.toFixed(1)} kg</strong>
     </div>
-  \`).join('') || '<p class="muted">Add your first morning weigh-in above.</p>';
+  `).join('') || '<p class="muted">Add your first morning weigh-in above.</p>';
 }
 
 function trainingForDate(date) {
@@ -863,13 +863,13 @@ function renderDashboard() {
   const diet = data.diets[data.activeDiet];
   const total = macrosForDiet(diet);
   const latestEntry = getWeightValues().at(-1);
-  $('#dashWeight').textContent = latestEntry ? \`\${latestEntry.value.toFixed(1)} kg\` : '—';
+  $('#dashWeight').textContent = latestEntry ? `${latestEntry.value.toFixed(1)} kg` : '—';
   $('#dashWeightDate').textContent = latestEntry ? latestEntry.date : 'No check logged';
   $('#dashTraining').textContent = trainingForDate(new Date()).workout;
   $('#dashCalories').textContent = fmtNumber(total.calories);
-  $('#dashProtein').textContent = \`\${fmtNumber(total.protein)}g\`;
-  $('#dashCarbs').textContent = \`\${fmtNumber(total.carbs)}g\`;
-  $('#dashFats').textContent = \`\${fmtNumber(total.fats)}g\`;
+  $('#dashProtein').textContent = `${fmtNumber(total.protein)}g`;
+  $('#dashCarbs').textContent = `${fmtNumber(total.carbs)}g`;
+  $('#dashFats').textContent = `${fmtNumber(total.fats)}g`;
 }
 
 ensureDataShape();
