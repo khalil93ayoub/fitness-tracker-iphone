@@ -9,7 +9,7 @@ const defaults = {
   dietPlanVersion: 2,
   diets: {
     training: {
-      label: 'Training Day',
+      label: 'Option 1 · Wrap',
       meals: [
         { name: 'Cream of Rice', eaten: false, calories: 180, protein: 4, carbs: 40.2, fats: 0.4, foodsText: '50g Cream of Rice', ingredients: [{ name: 'Cream of Rice', quantity: '50 g' }] },
         { name: 'Cream of Rice + Whey + Peanut Butter', eaten: false, calories: 584.8, protein: 32.4, carbs: 104.8, fats: 4.4, foodsText: '120g Cream of Rice, 1 scoop Bulk Pure Whey Protein, 5g Peanut Butter', ingredients: [{ name: 'Cream of Rice', quantity: '120 g' }, { name: 'Bulk Pure Whey Protein', quantity: '1 scoop (32 g)' }, { name: 'Peanut Butter', quantity: '5 g' }] },
@@ -20,7 +20,7 @@ const defaults = {
       ]
     },
     rest: {
-      label: 'Rest Day',
+      label: 'Option 2 · Toast',
       meals: [
         { name: 'Oats + Egg Whites + Eggs + Peanut Butter', eaten: false, calories: 502.3, protein: 45.7, carbs: 36.4, fats: 18.5, foodsText: '50g Oats, 200g Egg Whites, 2 Whole Eggs, 10g Peanut Butter', ingredients: [{ name: 'Oats', quantity: '50 g' }, { name: 'Egg Whites', quantity: '200 g' }, { name: 'Whole Egg', quantity: '2 eggs' }, { name: 'Peanut Butter', quantity: '10 g' }] },
         { name: 'Potatoes + Chicken + Olive Oil', eaten: false, calories: 511.9, protein: 46.3, carbs: 51, fats: 12.9, foodsText: '300g White Potatoes, 175g Chicken Breast, 10g Olive Oil', ingredients: [{ name: 'White Potatoes', quantity: '300 g' }, { name: 'Chicken Breast', quantity: '175 g raw' }, { name: 'Olive Oil', quantity: '10 g' }] },
@@ -265,7 +265,6 @@ function renderDiet() {
   const type = data.activeDiet;
   const diet = data.diets[type];
   const meals = diet.meals;
-  const done = meals.filter(meal => meal.eaten).length;
   const totalMacros = macrosForDiet(diet);
   const consumedMacros = macrosForCheckedMeals(diet);
 
@@ -275,10 +274,6 @@ function renderDiet() {
   $('#macroProtein').textContent = macroText(consumedMacros, totalMacros, 'protein');
   $('#macroCarbs').textContent = macroText(consumedMacros, totalMacros, 'carbs');
   $('#macroFats').textContent = macroText(consumedMacros, totalMacros, 'fats');
-
-  $('#waterBig').textContent = `${data.water.toFixed(1)} L`;
-  $('#waterBar').style.width = `${Math.min(100, data.water / 4 * 100)}%`;
-  $('#mealCounter').textContent = `${done}/${meals.length}`;
   $('#downloadPreviousPdf').classList.toggle('hidden', !data.previousArchive);
 
   $('#mealList').innerHTML = meals.map((meal, index) => {
@@ -343,18 +338,6 @@ $('#trainingDiet').addEventListener('click', () => {
 
 $('#restDiet').addEventListener('click', () => {
   data.activeDiet = 'rest';
-  save();
-  renderAll();
-});
-
-$('#waterMinus').addEventListener('click', () => {
-  data.water = Math.max(0, data.water - 0.5);
-  save();
-  renderAll();
-});
-
-$('#waterPlus').addEventListener('click', () => {
-  data.water += 0.5;
   save();
   renderAll();
 });
@@ -711,95 +694,29 @@ $('#dietUpload').addEventListener('change', async event => {
 });
 
 function renderCalendar() {
-  const y = calendarDate.getFullYear();
-  const m = calendarDate.getMonth();
-  const monthName = calendarDate.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-  const startOffset = (new Date(y, m, 1).getDay() + 6) % 7;
-  const total = new Date(y, m + 1, 0).getDate();
-
-  $('#monthLabel').textContent = monthName;
-
-  let html = '';
-  for (let i = 0; i < startOffset; i++) html += '<span></span>';
-
-  for (let d = 1; d <= total; d++) {
-    const key = toKey(new Date(y, m, d));
-    html += `
-      <button class="day-cell ${key === selectedDate ? 'selected' : ''}" data-date="${key}">
-        <span>${d}</span>
-        ${data.weights[key] ? `<span class="kg">${esc(data.weights[key])}</span>` : ''}
-      </button>
-    `;
-  }
-
-  $('#calendarGrid').innerHTML = html;
-  $('#selectedDateLabel').textContent = selectedDate;
-  $('#weightInput').value = data.weights[selectedDate] || '';
-
-  $$('[data-date]').forEach(button => {
-    button.addEventListener('click', () => {
-      selectedDate = button.dataset.date;
-      renderAll();
-    });
-  });
+  const input = $('#weightInput');
+  if (input) input.value = '';
 }
-
-$('#prevMonth').addEventListener('click', () => {
-  calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1);
-  renderAll();
-});
-
-$('#nextMonth').addEventListener('click', () => {
-  calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 1);
-  renderAll();
-});
 
 $('#saveWeight').addEventListener('click', () => {
   const value = $('#weightInput').value.trim();
-  if (value) data.weights[selectedDate] = value;
-  else delete data.weights[selectedDate];
+  const key = toKey(new Date());
+  if (value) data.weights[key] = value;
+  else delete data.weights[key];
   save();
   renderAll();
 });
 
 function renderProgress() {
+  const history = $('#weightHistory');
+  if (!history) return;
   const weights = getWeightValues();
-  const values = weights.map(item => item.value);
-  const latest = weights.at(-1)?.value;
-  const first = weights[0]?.value;
-  const weekly = average(values.slice(-7));
-
-  $('#latestWeight').textContent = latest ? `${latest.toFixed(1)} kg` : '-- kg';
-  $('#weeklyAvg').textContent = weekly ? `${weekly.toFixed(1)} kg` : '-- kg';
-
-  const change = latest && first ? latest - first : null;
-  $('#weightChangeTop').textContent = change !== null ? `${change >= 0 ? '+' : ''}${change.toFixed(1)} kg` : '-- kg';
-  $('#trendLatest').textContent = latest ? `${latest.toFixed(1)} kg` : '-- kg';
-
-  const chartValues = values.slice(-21);
-  const fallback = [90, 89.9, 89.7, 89.8, 89.4, 89.2, 89.0];
-  const points = chartValues.length ? chartValues : fallback;
-  const min = Math.min(...points);
-  const max = Math.max(...points);
-
-  $('#chartBars').innerHTML = points.map(value => {
-    const height = max === min ? 50 : 18 + ((value - min) / (max - min)) * 120;
-    return `<div style="height:${height}px" title="${value} kg"></div>`;
-  }).join('');
-
-  if (values.length >= 2) {
-    const lastChange = values.at(-1) - values.at(-2);
-    $('#trendText').textContent = `Latest change: ${lastChange >= 0 ? '+' : ''}${lastChange.toFixed(1)} kg from previous entry.`;
-  } else {
-    $('#trendText').textContent = 'Add at least two weigh-ins to see your real body-weight trend.';
-  }
-
-  $('#weightHistory').innerHTML = weights.slice(-14).reverse().map(item => `
+  history.innerHTML = weights.slice(-14).reverse().map(item => \`
     <div class="history-row">
-      <span>${esc(item.date)}</span>
-      <strong>${item.value.toFixed(1)} kg</strong>
+      <span>\${esc(item.date)}</span>
+      <strong>\${item.value.toFixed(1)} kg</strong>
     </div>
-  `).join('') || '<p class="muted">No weight entries yet.</p>';
+  \`).join('') || '<p class="muted">Add your first morning weigh-in above.</p>';
 }
 
 function trainingForDate(date) {
@@ -944,18 +861,15 @@ function renderAll() {
 
 function renderDashboard() {
   const diet = data.diets[data.activeDiet];
-  const consumed = macrosForCheckedMeals(diet);
   const total = macrosForDiet(diet);
-  const weights = getWeightValues();
-  const latest = weights.at(-1)?.value;
-  $('#dashMeals').textContent = `${diet.meals.filter(meal => meal.eaten).length}/${diet.meals.length}`;
-  $('#dashWeight').textContent = latest ? `${latest.toFixed(1)} kg` : '—';
-  $('#dashWater').textContent = `${data.water.toFixed(1)} L`;
+  const latestEntry = getWeightValues().at(-1);
+  $('#dashWeight').textContent = latestEntry ? \`\${latestEntry.value.toFixed(1)} kg\` : '—';
+  $('#dashWeightDate').textContent = latestEntry ? latestEntry.date : 'No check logged';
   $('#dashTraining').textContent = trainingForDate(new Date()).workout;
-  $('#dashCalories').textContent = `${fmtNumber(consumed.calories)}/${fmtNumber(total.calories)}`;
-  $('#dashProtein').textContent = `${fmtNumber(consumed.protein)}/${fmtNumber(total.protein)}g`;
-  $('#dashCarbs').textContent = `${fmtNumber(consumed.carbs)}/${fmtNumber(total.carbs)}g`;
-  $('#dashFats').textContent = `${fmtNumber(consumed.fats)}/${fmtNumber(total.fats)}g`;
+  $('#dashCalories').textContent = fmtNumber(total.calories);
+  $('#dashProtein').textContent = \`\${fmtNumber(total.protein)}g\`;
+  $('#dashCarbs').textContent = \`\${fmtNumber(total.carbs)}g\`;
+  $('#dashFats').textContent = \`\${fmtNumber(total.fats)}g\`;
 }
 
 ensureDataShape();
